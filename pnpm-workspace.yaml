@@ -1,0 +1,21 @@
+registry: https://nexus.equinix.com/repository/Equinix-NPM-Release/
+packages:
+  - apps/*
+  - packages/*
+  - e2e
+saveExact: true
+# pnpm would fetch its own pinned version from npmjs.org, bypassing the registry above.
+pmOnFail: ignore
+# No dependency may run install scripts unless listed here as true.
+strictDepBuilds: false
+allowBuilds:
+  esbuild: false
+  '@prisma/engines': false
+  prisma: false
+  sharp: false
+  msgpackr-extract: false
+# The Nexus firewall quarantines releases younger than a day.
+minimumReleaseAge: 2880
+overrides:
+  # Optional MySQL support in the Prisma CLI; quarantined by the firewall and unused here.
+  prisma>mysql2: '-'

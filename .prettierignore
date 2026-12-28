@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+PLAN.md
+.next
+coverage
+packages/db/src/generated
+packages/db/prisma/migrations
+next-env.d.ts

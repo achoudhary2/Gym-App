@@ -1,0 +1,37 @@
+{
+  "name": "fitcore-gym",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "dotenv -e .env.local -- turbo run dev --env-mode=loose",
+    "build": "dotenv -e .env.local -- turbo run build --env-mode=loose",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "infra:up": "docker compose up -d --wait",
+    "infra:down": "docker compose down",
+    "db:generate": "pnpm --filter @fitcore/db generate",
+    "db:migrate": "dotenv -e .env.local -- pnpm --filter @fitcore/db migrate",
+    "db:deploy": "dotenv -e .env.local -- pnpm --filter @fitcore/db deploy",
+    "db:seed": "dotenv -e .env.local -- pnpm --filter @fitcore/db seed"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@next/eslint-plugin-next": "16.5.3",
+    "@types/node": "22.20.8",
+    "dotenv-cli": "11.1.0",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "prettier": "3.10.3",
+    "turbo": "2.11.17",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
+  }
+}

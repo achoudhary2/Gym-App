@@ -1,0 +1,15 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "globalDependencies": ["tsconfig.base.json"],
+  "tasks": {
+    "generate": {
+      "inputs": ["prisma/schema.prisma", "prisma.config.ts"],
+      "outputs": ["src/generated/**"]
+    },
+    "dev": { "dependsOn": ["^generate"], "cache": false, "persistent": true },
+    "build": { "dependsOn": ["^generate", "^build"], "outputs": [".next/**", "!.next/cache/**"] },
+    "typecheck": { "dependsOn": ["generate", "^generate"] },
+    "test": { "dependsOn": ["generate", "^generate"] }
+  }
+}

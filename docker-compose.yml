@@ -1,0 +1,34 @@
+# Local development only. Images come from the Equinix registry and are amd64-only,
+# so Apple Silicon runs them under emulation. Redis crashes under QEMU: enable
+# "Use Rosetta for x86_64/amd64 emulation" in Docker Desktop (see README).
+name: fitcore-gym
+services:
+  postgres:
+    image: appsec.docker.equinix.com/postgres16-14:0.0.0-66-1@sha256:d74d91eb68ebf5ae5d13814ac770053fee9eb17a5347307bbf25896a591462c5
+    platform: linux/amd64
+    environment:
+      POSTGRES_USER: fitcore
+      POSTGRES_PASSWORD: fitcore_dev
+      POSTGRES_DB: fitcore
+    ports: ['127.0.0.1:5432:5432']
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U fitcore -d fitcore']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  redis:
+    image: appsec.docker.equinix.com/redis:8.2.3-alpine@sha256:e499175dfb27569cd40010c2eee346113db95fdd0efc88ab9fd70a9e807f4542
+    platform: linux/amd64
+    # BullMQ needs noeviction so queued jobs are never dropped.
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    ports: ['127.0.0.1:6379:6379']
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+volumes:
+  postgres-data:
+  redis-data:
