@@ -1,5 +1,6 @@
 import { addDays, localDate, toDbDate } from '@fitcore/shared';
 import { createPrisma } from '../client';
+import { hashPassword } from '../password';
 import { members, membershipPlans, staff } from './demo';
 import { dishes } from './dishes';
 import { exercises } from './exercises';
@@ -41,6 +42,16 @@ async function seed() {
     ],
     skipDuplicates: true,
   });
+
+  const password = process.env.SEED_STAFF_PASSWORD;
+  if (password) {
+    await prisma.user.updateMany({
+      where: { id: { in: staff.map((s) => `seed-${s.key}`) }, passwordHash: null },
+      data: { passwordHash: await hashPassword(password) },
+    });
+  } else {
+    console.warn('SEED_STAFF_PASSWORD is not set: demo staff cannot sign in');
+  }
 
   await prisma.memberProfile.createMany({
     data: members.map((m, i) => ({

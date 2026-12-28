@@ -1,12 +1,6 @@
 import Link from 'next/link';
 import { buttonVariants } from '@/components/ui/button';
 
-const areas = [
-  { href: '/today', label: 'Member' },
-  { href: '/trainer', label: 'Trainer' },
-  { href: '/admin', label: 'Owner' },
-];
-
 export default function HomePage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6 py-16">
@@ -14,16 +8,13 @@ export default function HomePage() {
       <p className="mt-3 text-lg text-muted-foreground">
         Your workouts, meals and membership in one place.
       </p>
-      <nav aria-label="Areas" className="mt-8 flex flex-col gap-3">
-        {areas.map(({ href, label }) => (
-          <Link
-            key={href}
-            href={href}
-            className={buttonVariants({ variant: 'outline', size: 'lg' })}
-          >
-            {label}
-          </Link>
-        ))}
+      <nav aria-label="Sign in" className="mt-8 flex flex-col gap-3">
+        <Link href="/login" className={buttonVariants({ size: 'lg' })}>
+          Sign in or join
+        </Link>
+        <Link href="/staff-login" className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+          Staff sign in
+        </Link>
       </nav>
     </main>
   );

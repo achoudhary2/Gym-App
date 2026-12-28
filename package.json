@@ -19,7 +19,8 @@
     "db:generate": "pnpm --filter @fitcore/db generate",
     "db:migrate": "dotenv -e .env.local -- pnpm --filter @fitcore/db migrate",
     "db:deploy": "dotenv -e .env.local -- pnpm --filter @fitcore/db deploy",
-    "db:seed": "dotenv -e .env.local -- pnpm --filter @fitcore/db seed"
+    "db:seed": "dotenv -e .env.local -- pnpm --filter @fitcore/db seed",
+    "test:e2e": "dotenv -e .env.local -- pnpm --filter @fitcore/e2e e2e"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

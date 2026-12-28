@@ -9,7 +9,7 @@ Markdown copy of "Gym app build plan for Claude Code.pdf". This file is the sing
 | Phase | State |
 |---|---|
 | 0 - Foundation | Built; worker not yet tested against a live Redis |
-| 1 - Auth, roles and onboarding | Not started |
+| 1 - Auth, roles and onboarding | Built; WhatsApp and SMS codes not yet tested with real accounts |
 | 2 - Admin, memberships and fees | Not started |
 | 3 - Plan engine | Not started |
 | 4 - Trackers and AI coach chat | Not started |
@@ -23,7 +23,11 @@ Decisions made while building:
 - `FoodItem` also stores diet types, meal slots, allergens and cuisine, which meal planning needs.
 - `ChatThread.lastInboundAt` supports the WhatsApp 24-hour window check.
 - Seed dish nutrition is estimated, not yet checked against IFCT 2017 (`nutritionSource`).
-- Staff password storage is added with auth in Phase 1; stored webhook events in Phase 2.
+- Stored webhook events are added in Phase 2.
+- Login codes are stored as keyed hashes in `OtpChallenge`; limits (5 codes an hour, 5 guesses a code) live in Postgres.
+- Login codes skip the consent and quiet-hours checks, because the person has just asked for one.
+- Roles are read from the database on every request, so disabling someone takes effect at once.
+- Members under 18 need a guardian's name, phone and consent (`GUARDIAN` consent type). Minimum age is 13.
 
 ## How to use this plan
 

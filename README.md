@@ -36,6 +36,14 @@ Prisma's own CLI downloads a native engine that Nexus does not carry, so `db:mig
 `db:deploy` use the WebAssembly engine instead (`packages/db/scripts/migrate.ts`), and `db:generate`
 points the unused engine path at `/usr/bin/true` to stop the download.
 
+## Signing in during development
+
+- **Member:** use any 10-digit mobile number at `/login`. With `OTP_PROVIDER=console`, the code is
+  printed in the terminal running `pnpm dev`; nothing is sent.
+- **Owner or trainer:** set `SEED_STAFF_PASSWORD` in `.env.local` and run `pnpm db:seed`, then use
+  `owner@example.com`, `trainer-1@example.com` or `trainer-2@example.com` at `/staff-login`.
+- `AUTH_SECRET` is required. Generate one with `openssl rand -base64 32`.
+
 ## Seed data
 
 - Demo people are fictional and their phone numbers cannot be real.

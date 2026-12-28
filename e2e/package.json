@@ -2,5 +2,18 @@
   "name": "@fitcore/e2e",
   "version": "0.1.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "e2e": "tsx setup.ts && playwright test"
+  },
+  "devDependencies": {
+    "@fitcore/db": "workspace:*",
+    "@playwright/test": "1.66.1",
+    "@types/node": "22.20.8",
+    "@types/pg": "8.23.1",
+    "pg": "8.23.1",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3"
+  }
 }

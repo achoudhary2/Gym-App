@@ -19,7 +19,10 @@
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "tailwind-merge": "3.7.3"
+    "tailwind-merge": "3.7.3",
+    "@fitcore/messaging": "workspace:*",
+    "next-auth": "5.0.0-beta.32",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "typescript": "6.0.3",
