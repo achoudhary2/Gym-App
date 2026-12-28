@@ -1,6 +1,6 @@
 import { getPrisma } from '@fitcore/db';
 import { normalizeIndianMobile } from '@fitcore/shared';
-import NextAuth from 'next-auth';
+import NextAuth, { CredentialsSignin } from 'next-auth';
 import Credentials from 'next-auth/providers/credentials';
 import { z } from 'zod';
 import { verifyOtp } from './otp';
@@ -38,7 +38,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   logger: {
     // A mistyped code or password is normal use, not a server error.
     error(error) {
-      if (error.name !== 'CredentialsSignin') console.error('[auth]', error);
+      if (!(error instanceof CredentialsSignin)) console.error('[auth]', error);
     },
   },
   callbacks: {
