@@ -1,10 +1,10 @@
 import { randomBytes } from 'node:crypto';
 import { feeStatus, renewedUntil } from '@fitcore/core';
-import type { PrismaClient } from '@fitcore/db';
+import type { ConsentType, PrismaClient } from '@fitcore/db';
 import { localDate, toDbDate } from '@fitcore/shared';
 import { isoDay, needsReview } from './member';
 
-interface Staff {
+export interface Staff {
   id: string;
   gymId: string;
   role: string;
@@ -27,12 +27,19 @@ export async function listMembers(prisma: PrismaClient, staff: Staff) {
         select: {
           name: true,
           phone: true,
+          status: true,
           consents: {
-            where: { type: 'WHATSAPP_UTILITY' },
+            where: { type: { in: ['WHATSAPP_UTILITY', 'WHATSAPP_MARKETING'] } },
             orderBy: { createdAt: 'desc' },
-            take: 1,
           },
         },
+      },
+      messagingPrefs: { select: { pausedUntil: true } },
+      outboundMessages: {
+        where: { templateName: 'fee_upi_request' },
+        orderBy: { createdAt: 'desc' },
+        take: 1,
+        select: { status: true, error: true, updatedAt: true },
       },
       healthScreenings: { orderBy: { createdAt: 'desc' }, take: 1 },
       subscriptions: { orderBy: { endDate: 'desc' }, take: 1, include: { plan: true } },
@@ -40,6 +47,8 @@ export async function listMembers(prisma: PrismaClient, staff: Staff) {
   });
   const members = rows.map((m) => {
     const sub = m.subscriptions[0];
+    const agreed = (type: ConsentType) =>
+      m.user.consents.find((c) => c.type === type)?.granted === true;
     return {
       id: m.id,
       name: m.user.name,
@@ -49,7 +58,12 @@ export async function listMembers(prisma: PrismaClient, staff: Staff) {
       injuries: m.injuries,
       medicalFlags: m.medicalFlags,
       needsReview: needsReview(m, today),
-      hasConsent: m.user.consents[0]?.granted === true,
+      isActive: m.user.status === 'ACTIVE',
+      hasConsent: agreed('WHATSAPP_UTILITY'),
+      wantsOffers: agreed('WHATSAPP_MARKETING'),
+      pausedUntil: m.messagingPrefs?.pausedUntil ?? null,
+      trainerId: m.assignedTrainerId,
+      lastRequest: m.outboundMessages[0] ?? null,
       fee: sub
         ? {
             subscriptionId: sub.id,
@@ -63,6 +77,7 @@ export async function listMembers(prisma: PrismaClient, staff: Staff) {
   });
   return { gym, today, members };
 }
+export type ListedMember = Awaited<ReturnType<typeof listMembers>>['members'][number];
 
 /**
  * Records a fee the owner has seen arrive in the gym's UPI account and extends the membership.
@@ -87,6 +102,10 @@ export async function recordPayment(
       data: { endDate: toDbDate(until), status: 'ACTIVE' },
     });
     if (updated.count === 0) return false;
+    // A reminder still waiting to go out would now be wrong.
+    await tx.outboundMessage.deleteMany({
+      where: { dedupeKey: { startsWith: `fee:${sub.id}:` }, status: 'QUEUED', claimedAt: null },
+    });
     await tx.invoice.create({
       data: {
         gymId: sub.gymId,

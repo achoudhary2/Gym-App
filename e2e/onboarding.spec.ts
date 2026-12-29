@@ -63,7 +63,7 @@ test('a new member signs up by phone and completes the profile', async ({ page }
   await page.getByRole('button', { name: 'Finish' }).click();
   await expect(page.getByText('We need this to store your profile')).toBeVisible();
   await page.getByLabel('Store my health details').check();
-  await page.getByLabel('Send my plans').check();
+  await page.getByLabel('Send me fee reminders').check();
   await page.getByRole('button', { name: 'Finish' }).click();
 
   await expect(page).toHaveURL('/today');

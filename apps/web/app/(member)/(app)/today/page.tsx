@@ -1,3 +1,5 @@
+import { getPrisma } from '@fitcore/db';
+import { localDate } from '@fitcore/shared';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { MacroBar } from '@/components/macro-bar';
@@ -6,9 +8,10 @@ import { buttonVariants } from '@/components/ui/button';
 import { WorkoutList } from '@/components/workout-list';
 import { DAY_LABEL, shortDate } from '@/lib/labels';
 import { type DayPlan, loadMember, planDay } from '@/lib/member';
+import { recentNews } from '@/lib/messages';
 import { requirePageRole } from '@/lib/require-role';
 
-export const metadata = { title: 'Today · FitCore Gym' };
+export const metadata = { title: 'Today' };
 
 const MENUS = 5;
 
@@ -18,7 +21,10 @@ export default async function TodayPage({ searchParams }: PageProps<'/today'>) {
   if (!member) redirect('/onboarding');
   const requested = Number((await searchParams).menu);
   const menu = Number.isInteger(requested) && requested > 0 && requested < MENUS ? requested : 0;
-  const { date, day, plan } = await planDay(member, menu);
+  const [{ date, day, plan }, news] = await Promise.all([
+    planDay(member, menu),
+    recentNews(getPrisma(), member.gymId),
+  ]);
 
   return (
     <main className="mx-auto max-w-5xl px-5 py-8">
@@ -26,6 +32,23 @@ export default async function TodayPage({ searchParams }: PageProps<'/today'>) {
       <p className="mt-2 text-lg text-muted-foreground">
         {DAY_LABEL[day]}, {shortDate(date)}
       </p>
+      {news.length > 0 && (
+        <section aria-labelledby="news" className="mt-6 rounded-xl border bg-card p-5">
+          <h2 id="news" className="text-xl font-semibold">
+            News from the gym
+          </h2>
+          <ul className="mt-3 space-y-3">
+            {news.map((n) => (
+              <li key={n.id}>
+                <p className="whitespace-pre-line">{n.message}</p>
+                <p className="text-sm text-muted-foreground">
+                  {shortDate(localDate(n.createdAt, member.gym.timezone))}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {plan ? (
         <Plan plan={plan} date={date} menu={menu} />
       ) : (
@@ -98,7 +121,8 @@ function Plan({ plan, date, menu }: { plan: DayPlan; date: string; menu: number 
                 </p>
               )}
               <p className="mt-3 text-sm text-muted-foreground">
-                Nutrition values are estimates. If you have an allergy, always check the
+                Calculated from standard recipes with the Indian Food Composition Tables 2017. Your
+                own cooking and portions can differ. If you have an allergy, always check the
                 ingredients.
               </p>
             </>

@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { getCurrentUser, homeFor } from '@/lib/require-role';
 import { PhoneForm } from './phone-form';
 
-export const metadata = { title: 'Sign in · FitCore Gym' };
+export const metadata = { title: 'Sign in' };
 
 export default async function LoginPage() {
   const user = await getCurrentUser();

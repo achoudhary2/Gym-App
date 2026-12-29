@@ -1,3 +1,5 @@
-// Fee messages are sent by hand through a WhatsApp link. Automatic sending is not built yet.
+export * from './cloud';
 export * from './fee-reminder';
 export * from './otp';
+export * from './rules';
+export * from './templates';

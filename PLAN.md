@@ -16,6 +16,8 @@ until the owner asks for it. The app runs on this computer only: do not deploy, 
 | Home page, member day plan and profile | Built |
 | AI assistant | Built; gives sample replies until `DEEPSEEK_API_KEY` is set, not tested with the real service |
 | Owner page: members, fee status, UPI request, mark as paid | Built |
+| Owner announcements and automatic fee reminders on WhatsApp | Built; sends by one tap until a WhatsApp Business account is connected, not tested with a real account |
+| Settings: gym name, plans, trainers, own login, remove demo people | Built |
 | Trainer page: own members, release plans on hold | Built |
 | Rest of phases 2 to 7 | On hold |
 
@@ -24,7 +26,7 @@ Decisions made while building:
 - A `Gym` model holds owner settings (timezone, GST, grace days, auto-approve, equipment).
 - `FoodItem` also stores diet types, meal slots, allergens and cuisine, which meal planning needs.
 - `ChatThread.lastInboundAt` supports the WhatsApp 24-hour window check.
-- Seed dish nutrition is estimated, not yet checked against IFCT 2017 (`nutritionSource`).
+- Dish nutrition is calculated from standard recipes and IFCT 2017 values. Packaged foods use typical pack values (`nutritionSource` is `LABEL`).
 - Stored webhook events are added in Phase 2.
 - Login codes are stored as keyed hashes in `OtpChallenge`; limits (5 codes an hour, 5 guesses a code) live in Postgres.
 - Login codes skip the consent and quiet-hours checks, because the person has just asked for one.
@@ -34,7 +36,8 @@ Decisions made while building:
 - Members who report a health condition, and members under 18, get no plan until staff release it.
 - The assistant answers emergencies from fixed text in code, before any AI call.
 - With `OTP_PROVIDER=console` on localhost in development, the login code is shown on the sign-in page.
-- The worker and Redis are not needed for the current scope.
+- WhatsApp messages wait in `OutboundMessage` and a timer in the web app sends them, so the worker and Redis are not needed.
+- A message with an unknown result is marked failed and never retried, so nobody gets it twice.
 - Roles are read from the database on every request, so disabling someone takes effect at once.
 - Members under 18 need a guardian's name, phone and consent (`GUARDIAN` consent type). Minimum age is 13.
 

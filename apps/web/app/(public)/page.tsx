@@ -5,10 +5,9 @@ import { Barbell } from '@/components/barbell';
 import { MacroBar } from '@/components/macro-bar';
 import { MealList } from '@/components/meal-list';
 import { buttonVariants } from '@/components/ui/button';
+import { currentGym } from '@/lib/gym';
 import { rupees } from '@/lib/labels';
 import { loadLibrary } from '@/lib/member';
-
-export const dynamic = 'force-dynamic'; // prices come from the database
 
 /** A made-up member, run through the real planner, so visitors see exactly what they would get. */
 const EXAMPLE = {
@@ -30,7 +29,7 @@ const EXAMPLE = {
 
 export default async function HomePage() {
   const prisma = getPrisma();
-  const gym = await prisma.gym.findFirstOrThrow({ orderBy: { createdAt: 'asc' } });
+  const gym = await currentGym();
   const [plans, trainers, { exercises, dishes }] = await Promise.all([
     prisma.membershipPlan.findMany({
       where: { gymId: gym.id, isActive: true },
@@ -51,7 +50,7 @@ export default async function HomePage() {
     <>
       <div className="bg-ink text-white">
         <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
-          <p className="display text-2xl">FitCore</p>
+          <p className="display text-2xl">{gym.name}</p>
           <Link
             href="/login"
             className="rounded-sm py-2 font-semibold underline-offset-4 hover:underline"
@@ -106,7 +105,7 @@ export default async function HomePage() {
       <main>
         <section aria-labelledby="example" className="mx-auto max-w-5xl px-5 py-16 sm:py-24">
           <h2 id="example" className="display text-3xl sm:text-5xl">
-            One day with FitCore
+            One day with us
           </h2>
           <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
             This is a real plan for an example member: 28 years old, 64 kg, vegetarian, new to the
@@ -209,7 +208,7 @@ export default async function HomePage() {
             Join the gym
           </Link>
           <p className="w-full text-sm text-zinc-300">
-            FitCore gives general fitness guidance, not medical advice.{' '}
+            {gym.name} gives general fitness guidance, not medical advice.{' '}
             <Link href="/staff-login" className="underline">
               Staff sign in
             </Link>

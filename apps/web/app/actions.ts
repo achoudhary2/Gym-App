@@ -14,6 +14,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { signIn, signOut } from '@/lib/auth';
 import { clearHealth, recordPayment, startPlan } from '@/lib/fees';
+import { type ActionResult, guarded, text } from '@/lib/guarded';
 import { requestOtp } from '@/lib/otp';
 import { AccessError, requireRole } from '@/lib/require-role';
 import { saveOnboarding } from '@/lib/save-onboarding';
@@ -26,11 +27,6 @@ export interface FormState {
   /** The code itself, only while developing on this machine. */
   devCode?: string;
 }
-
-const text = (form: FormData, key: string) => {
-  const value = form.get(key);
-  return typeof value === 'string' ? value : '';
-};
 
 export async function sendCode(_: FormState, form: FormData): Promise<FormState> {
   const phone = normalizeIndianMobile(text(form, 'phone'));
@@ -98,21 +94,6 @@ export async function completeOnboarding(input: unknown): Promise<{ error: strin
   if (!data.success) return { error: 'Some answers are missing or not valid. Check each step.' };
   await saveOnboarding(getPrisma(), user, data.data);
   redirect('/today');
-}
-
-type ActionResult = { error?: string };
-
-/** Runs a change for signed-in staff or members, turning access problems into a message. */
-async function guarded(
-  roles: Parameters<typeof requireRole>,
-  run: (user: Awaited<ReturnType<typeof requireRole>>) => Promise<ActionResult>,
-): Promise<ActionResult> {
-  try {
-    return await run(await requireRole(...roles));
-  } catch (error) {
-    if (error instanceof AccessError) return { error: error.message };
-    throw error;
-  }
 }
 
 export async function updateSection(step: unknown, input: unknown): Promise<ActionResult> {

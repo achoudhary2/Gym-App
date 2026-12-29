@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { STAFF_PASSWORD } from './env';
+import { prisma } from './helpers';
 
 test('the owner sends a UPI request and marks the fee as paid', async ({ page }) => {
+  // Demo numbers are not real, so they never get a WhatsApp link. This one gets a valid number.
+  await prisma.user.update({ where: { id: 'seed-user-6' }, data: { phone: '+917000066006' } });
   await page.goto('/staff-login');
   await page.getByLabel('Email').fill('owner@example.com');
   await page.getByLabel('Password').fill(STAFF_PASSWORD);
@@ -23,7 +26,7 @@ test('the owner sends a UPI request and marks the fee as paid', async ({ page })
   await expect(due.getByAltText('UPI QR code for ₹1,500')).toBeVisible();
 
   const refused = page.getByRole('listitem', { name: 'Demo Member 10' });
-  await expect(refused.getByText('Did not agree to WhatsApp messages')).toBeVisible();
+  await expect(refused.getByText('Did not agree to these WhatsApp messages')).toBeVisible();
   await expect(refused.getByRole('link', { name: 'Send UPI on WhatsApp' })).toBeHidden();
 
   await due.getByRole('button', { name: 'Mark as paid' }).click();

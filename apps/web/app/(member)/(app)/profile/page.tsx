@@ -16,7 +16,7 @@ import { ageOn } from '@fitcore/shared';
 import { requirePageRole } from '@/lib/require-role';
 import { ProfileSections } from './sections';
 
-export const metadata = { title: 'Profile · FitCore Gym' };
+export const metadata = { title: 'Profile' };
 
 const list = (values: string[]) => values.join(', ') || 'None';
 

@@ -4,7 +4,7 @@ import { listMembers } from '@/lib/fees';
 import { DIET_LABEL, GOAL_LABEL, words } from '@/lib/labels';
 import { requirePageRole } from '@/lib/require-role';
 
-export const metadata = { title: 'My members · FitCore Gym' };
+export const metadata = { title: 'My members' };
 
 export default async function TrainerPage() {
   const user = await requirePageRole('OWNER', 'TRAINER');

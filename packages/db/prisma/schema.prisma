@@ -210,9 +210,11 @@ model Gym {
   autoApprovePlans Boolean  @default(false)
   equipment        String[]
   upiId            String? // fees are paid straight to this ID, outside the app
+  autoFeeReminders Boolean  @default(false)
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
+  announcements     Announcement[]
   users             User[]
   memberProfiles    MemberProfile[]
   healthScreenings  HealthScreening[]
@@ -247,19 +249,19 @@ model Gym {
 // ---------- People ----------
 
 model User {
-  id        String     @id @default(cuid())
-  gymId     String
-  phone     String     @unique // E.164
-  email     String?    @unique
-  name      String
-  role      Role
-  status    UserStatus @default(ACTIVE)
-  locale    Locale     @default(en)
+  id               String     @id @default(cuid())
+  gymId            String
+  phone            String     @unique // E.164
+  email            String?    @unique
+  name             String
+  role             Role
+  status           UserStatus @default(ACTIVE)
+  locale           Locale     @default(en)
   passwordHash     String? // staff only
-  failedLogins     Int       @default(0)
+  failedLogins     Int        @default(0)
   loginLockedUntil DateTime?
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
 
   gym                  Gym               @relation(fields: [gymId], references: [id])
   profile              MemberProfile?    @relation("ProfileUser")
@@ -269,6 +271,7 @@ model User {
   approvedWorkoutPlans WorkoutPlan[]
   approvedDietPlans    DietPlan[]
   auditLogs            AuditLog[]
+  announcements        Announcement[]
 
   @@index([gymId, role, status])
 }
@@ -759,22 +762,57 @@ model AgentRun {
   @@index([memberId])
 }
 
+enum AnnouncementKind {
+  NEWS
+  OFFER
+}
+
+enum Audience {
+  ALL
+  FEE_DUE
+}
+
+model Announcement {
+  id          String           @id @default(cuid())
+  gymId       String
+  createdById String?
+  kind        AnnouncementKind
+  audience    Audience
+  message     String
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  gym       Gym               @relation(fields: [gymId], references: [id])
+  createdBy User?             @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  messages  OutboundMessage[]
+
+  @@index([gymId, createdAt])
+}
+
 model OutboundMessage {
-  id           String          @id @default(cuid())
-  gymId        String
-  memberId     String
-  templateName String?
-  category     MessageCategory
-  payload      Json
-  waMessageId  String?         @unique
-  status       MessageStatus   @default(QUEUED)
-  costInr      Decimal         @default(0) @db.Decimal(10, 4)
-  createdAt    DateTime        @default(now())
-  updatedAt    DateTime        @updatedAt
+  id             String          @id @default(cuid())
+  gymId          String
+  memberId       String
+  announcementId String?
+  dedupeKey      String?         @unique // stops the same message from being created twice
+  sendByHand     Boolean         @default(false) // opened as a WhatsApp link, not sent by the app
+  claimedAt      DateTime? // set just before sending, so a message is never sent twice
+  error          String?
+  templateName   String?
+  category       MessageCategory
+  payload        Json
+  waMessageId    String?         @unique
+  status         MessageStatus   @default(QUEUED)
+  costInr        Decimal         @default(0) @db.Decimal(10, 4)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
 
-  gym    Gym           @relation(fields: [gymId], references: [id])
-  member MemberProfile @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  gym          Gym           @relation(fields: [gymId], references: [id])
+  announcement Announcement? @relation(fields: [announcementId], references: [id], onDelete: SetNull)
+  member       MemberProfile @relation(fields: [memberId], references: [id], onDelete: Cascade)
 
+  @@index([announcementId])
+  @@index([status, sendByHand])
   @@index([gymId, createdAt])
   @@index([memberId, createdAt])
 }

@@ -1,9 +1,18 @@
 import type { FeeStatus } from '@fitcore/core';
 import { getPrisma } from '@fitcore/db';
-import { feeReminderLink, upiLink } from '@fitcore/messaging';
+import {
+  blockedReason,
+  canSendAutomatically,
+  feeRequest,
+  renderText,
+  upiLink,
+  whatsAppLink,
+} from '@fitcore/messaging';
+import { localDate } from '@fitcore/shared';
 import Image from 'next/image';
 import QRCode from 'qrcode';
 import { assignPlan, markPaid, saveUpiId } from '@/app/actions';
+import { assignTrainerAction, sendFeeRequest, setAutoReminders } from '@/app/owner-actions';
 import { ActionForm } from '@/components/action-form';
 import { HealthCheck } from '@/components/health-check';
 import { buttonVariants } from '@/components/ui/button';
@@ -12,7 +21,7 @@ import { listMembers } from '@/lib/fees';
 import { GOAL_LABEL, rupees, shortDate } from '@/lib/labels';
 import { requirePageRole } from '@/lib/require-role';
 
-export const metadata = { title: 'Members · FitCore Gym' };
+export const metadata = { title: 'Members' };
 
 const STATUS: Record<FeeStatus, { label: string; dot: string }> = {
   PAID: { label: 'Paid', dot: 'bg-plate-green' },
@@ -25,29 +34,44 @@ const ORDER = ['OVERDUE', 'EXPIRED', 'DUE_SOON', 'NONE', 'PAID'];
 export default async function AdminPage() {
   const user = await requirePageRole('OWNER');
   const prisma = getPrisma();
-  const [{ gym, members }, plans] = await Promise.all([
+  const automatic = canSendAutomatically();
+  const [{ gym, members }, plans, trainers] = await Promise.all([
     listMembers(prisma, user),
     prisma.membershipPlan.findMany({
       where: { gymId: user.gymId, isActive: true },
       orderBy: { sortOrder: 'asc' },
+    }),
+    prisma.user.findMany({
+      where: { gymId: user.gymId, role: 'TRAINER', status: 'ACTIVE' },
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true },
     }),
   ]);
   const { upiId } = gym;
   const rows = await Promise.all(
     members.map(async (m) => {
       const fee = m.fee;
-      if (!fee || !upiId || fee.status === 'PAID') return { ...m, link: null, qr: null };
+      if (!fee || !upiId || fee.status === 'PAID') {
+        return { ...m, link: null, qr: null, blocked: null };
+      }
       const bill = { gymName: gym.name, upiId, amountInr: fee.amountInr };
+      const blocked = blockedReason(m, new Date());
       return {
         ...m,
-        link: feeReminderLink({
-          ...bill,
-          phone: m.phone,
-          name: m.name,
-          planName: fee.planName,
-          dueDate: shortDate(fee.paidUntil),
-          hasConsent: m.hasConsent,
-        }),
+        blocked,
+        link: blocked
+          ? null
+          : whatsAppLink(
+              m.phone,
+              renderText(
+                feeRequest({
+                  ...bill,
+                  name: m.name,
+                  planName: fee.planName,
+                  dueDate: shortDate(fee.paidUntil),
+                }),
+              ).replace(' or scan the QR code', ''),
+            ),
         qr: await QRCode.toDataURL(upiLink(bill, `${fee.planName} fee`), { width: 360, margin: 2 }),
       };
     }),
@@ -84,6 +108,22 @@ export default async function AdminPage() {
             className="h-10 max-w-xs"
           />
         </ActionForm>
+        <div className="mt-5 border-t pt-5">
+          <h3 className="font-semibold">Automatic fee reminders</h3>
+          <p className="mt-1 mb-3 max-w-2xl text-muted-foreground">
+            {automatic
+              ? 'Members get your UPI ID and a payment QR 3 days before the fee is due, on the day, and 3 and 7 days after. Reminders go out between 6:00 and 21:30 while this app is running.'
+              : 'Connect a WhatsApp Business account to turn this on. Until then, send each request yourself with the buttons below. The steps are in the README file.'}
+          </p>
+          {automatic && upiId && (
+            <ActionForm
+              action={setAutoReminders}
+              fields={{ on: String(!gym.autoFeeReminders) }}
+              label={gym.autoFeeReminders ? 'Turn off reminders' : 'Turn on reminders'}
+              variant={gym.autoFeeReminders ? 'outline' : 'default'}
+            />
+          )}
+        </div>
       </section>
 
       <ul className="mt-8 divide-y rounded-xl border bg-card">
@@ -130,7 +170,14 @@ export default async function AdminPage() {
             </div>
             {m.fee && m.fee.status !== 'PAID' && (
               <div className="mt-4 flex flex-wrap items-start gap-2">
-                {m.link && (
+                {m.link && automatic && (
+                  <ActionForm
+                    action={sendFeeRequest}
+                    fields={{ memberId: m.id }}
+                    label="Send UPI on WhatsApp"
+                  />
+                )}
+                {m.link && !automatic && (
                   <a href={m.link} target="_blank" rel="noreferrer" className={buttonVariants()}>
                     Send UPI on WhatsApp
                   </a>
@@ -161,12 +208,43 @@ export default async function AdminPage() {
                     />
                   </details>
                 )}
-                {upiId && !m.hasConsent && (
-                  <p className="self-center text-sm text-muted-foreground">
-                    Did not agree to WhatsApp messages
+                {m.blocked && (
+                  <p className="self-center text-sm text-muted-foreground">{m.blocked}</p>
+                )}
+                {m.lastRequest && (
+                  <p className="w-full text-sm text-muted-foreground">
+                    {m.lastRequest.status === 'FAILED'
+                      ? `Last fee message failed: ${m.lastRequest.error}`
+                      : m.lastRequest.status === 'QUEUED'
+                        ? 'Fee message is waiting to go out'
+                        : `Fee message sent on ${shortDate(localDate(m.lastRequest.updatedAt, gym.timezone))}`}
                   </p>
                 )}
               </div>
+            )}
+            {trainers.length > 0 && (
+              <ActionForm
+                action={assignTrainerAction}
+                fields={{ memberId: m.id }}
+                label="Save trainer"
+                variant="outline"
+                className="mt-4"
+              >
+                <select
+                  key={m.trainerId}
+                  name="trainerId"
+                  defaultValue={m.trainerId ?? ''}
+                  aria-label={`Trainer for ${m.name}`}
+                  className="h-10 rounded-md border bg-card px-3"
+                >
+                  <option value="">No trainer</option>
+                  {trainers.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </select>
+              </ActionForm>
             )}
             {m.needsReview && <HealthCheck memberId={m.id} flags={m.medicalFlags} />}
           </li>

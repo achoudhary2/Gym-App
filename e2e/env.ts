@@ -15,4 +15,5 @@ export const testEnv = {
   OTP_PROVIDER: 'console',
   SEED_STAFF_PASSWORD: STAFF_PASSWORD,
   DEEPSEEK_API_KEY: '', // tests never call the real AI service
+  WHATSAPP_ACCESS_TOKEN: '', // and never send real WhatsApp messages
 };

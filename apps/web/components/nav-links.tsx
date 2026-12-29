@@ -1,17 +1,29 @@
 'use client';
 
-import { CalendarDays, MessageCircle, UserRound } from 'lucide-react';
+import {
+  CalendarDays,
+  Megaphone,
+  MessageCircle,
+  Settings,
+  UserRound,
+  UsersRound,
+} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-const LINKS = [
+const MEMBER = [
   { href: '/today', label: 'Today', Icon: CalendarDays },
   { href: '/assistant', label: 'Assistant', Icon: MessageCircle },
   { href: '/profile', label: 'Profile', Icon: UserRound },
 ];
+const OWNER = [
+  { href: '/admin', label: 'Members', Icon: UsersRound },
+  { href: '/admin/announcements', label: 'Announce', Icon: Megaphone },
+  { href: '/admin/settings', label: 'Settings', Icon: Settings },
+];
 
 /** Bar at the bottom on phones, inside the header on wider screens. */
-export function MemberNav() {
+export function MainNav({ area }: { area: 'member' | 'owner' }) {
   const path = usePathname();
   return (
     <nav
@@ -19,7 +31,7 @@ export function MemberNav() {
       className="fixed inset-x-0 bottom-0 z-10 border-t bg-card pb-[env(safe-area-inset-bottom)] sm:static sm:border-0 sm:bg-transparent sm:pb-0"
     >
       <ul className="grid grid-cols-3 sm:flex sm:gap-1">
-        {LINKS.map(({ href, label, Icon }) => (
+        {(area === 'owner' ? OWNER : MEMBER).map(({ href, label, Icon }) => (
           <li key={href}>
             <Link
               href={href}

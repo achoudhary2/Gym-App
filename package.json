@@ -21,7 +21,8 @@
     "db:deploy": "dotenv -e .env.local -- pnpm --filter @fitcore/db deploy",
     "db:seed": "dotenv -e .env.local -- pnpm --filter @fitcore/db seed",
     "test:e2e": "dotenv -e .env.local -- pnpm --filter @fitcore/e2e e2e",
-    "dev:worker": "dotenv -e .env.local -- turbo run dev --env-mode=loose --filter=@fitcore/worker"
+    "dev:worker": "dotenv -e .env.local -- turbo run dev --env-mode=loose --filter=@fitcore/worker",
+    "db:library": "dotenv -e .env.local -- pnpm --filter @fitcore/db library"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -7,7 +7,7 @@ import { loadMember } from '@/lib/member';
 import { requirePageRole } from '@/lib/require-role';
 import { Chat } from './chat';
 
-export const metadata = { title: 'Assistant · FitCore Gym' };
+export const metadata = { title: 'Assistant' };
 
 export default async function AssistantPage() {
   const user = await requirePageRole('MEMBER');

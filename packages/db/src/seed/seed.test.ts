@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { members, membershipPlans, staff } from './demo';
-import { dishes } from './dishes';
+import { ALLERGENS, dishes } from './dishes';
 import { exercises, INJURY_KEYS } from './exercises';
+import { ingredients } from './ingredients';
+import { recipes } from './recipes';
 
 const unique = (names: string[]) => new Set(names.map((n) => n.toLowerCase())).size;
 
@@ -30,6 +32,33 @@ describe('dishes', () => {
         expect(d.dietTypes, d.name).toContain('VEG');
         expect(d.name).not.toMatch(/onion|garlic|potato|aloo|carrot|kanda/i);
       }
+    }
+  });
+
+  it('has diet and allergen labels that match the ingredients', () => {
+    expect([...recipes.keys()].sort()).toEqual(dishes.map((d) => d.name).sort());
+    const strictest = { P: 'VEGAN', M: 'VEG', E: 'EGG', N: 'NON_VEG' } as const;
+    for (const d of dishes) {
+      const foods = recipes.get(d.name)!.map((r) => ingredients.get(r.ingredient)!);
+      for (const code of foods.flatMap((f) => f.allergens)) {
+        expect(d.allergens, d.name).toContain(ALLERGENS[code]);
+      }
+      const kind = (['N', 'E', 'M', 'P'] as const).find((k) => foods.some((f) => f.kind === k))!;
+      expect(d.dietTypes[0], d.name).toBe(strictest[kind]);
+      if (d.dietTypes.includes('JAIN'))
+        expect(
+          foods.every((f) => f.jain),
+          d.name,
+        ).toBe(true);
+    }
+  });
+
+  it('has ingredient energy that agrees with its protein, carbs and fat', () => {
+    for (const [code, f] of ingredients) {
+      const fromMacros = 4 * f.proteinG + 4 * f.carbsG + 9 * f.fatG;
+      // Fibre adds energy too, up to about 50 kcal per 100 g in whole pulses.
+      expect(f.kcal, code).toBeGreaterThan(fromMacros * 0.85 - 5);
+      expect(f.kcal, code).toBeLessThan(fromMacros * 1.1 + 50);
     }
   });
 

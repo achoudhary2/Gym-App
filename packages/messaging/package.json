@@ -12,11 +12,13 @@
   },
   "dependencies": {
     "@fitcore/shared": "workspace:*",
+    "qrcode": "1.5.4",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "typescript": "6.0.3",
     "vitest": "5.1.2",
-    "@types/node": "22.20.8"
+    "@types/node": "22.20.8",
+    "@types/qrcode": "1.5.6"
   }
 }

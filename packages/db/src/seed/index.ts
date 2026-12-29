@@ -2,8 +2,8 @@ import { addDays, localDate, toDbDate } from '@fitcore/shared';
 import { createPrisma } from '../client';
 import { hashPassword } from '../password';
 import { members, membershipPlans, staff } from './demo';
-import { dishes } from './dishes';
 import { exercises } from './exercises';
+import { saveLibrary } from './library';
 
 if (process.env.NODE_ENV === 'production') {
   throw new Error('Refusing to load demo data into production');
@@ -118,14 +118,7 @@ async function seed() {
     skipDuplicates: true,
   });
 
-  await prisma.exercise.createMany({
-    data: exercises.map((e) => ({ ...e, gymId })),
-    skipDuplicates: true,
-  });
-  await prisma.foodItem.createMany({
-    data: dishes.map((d) => ({ ...d, gymId })),
-    skipDuplicates: true,
-  });
+  await saveLibrary(prisma, gymId);
 
   console.table({
     users: await prisma.user.count({ where: { gymId } }),

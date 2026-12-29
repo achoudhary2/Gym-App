@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { requirePageRole } from '@/lib/require-role';
 import { Wizard } from './wizard';
 
-export const metadata = { title: 'Set up your profile · FitCore Gym' };
+export const metadata = { title: 'Set up your profile' };
 
 export default async function OnboardingPage() {
   const user = await requirePageRole('MEMBER');

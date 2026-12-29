@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { getCurrentUser, homeFor } from '@/lib/require-role';
 import { StaffForm } from './staff-form';
 
-export const metadata = { title: 'Staff sign in · FitCore Gym' };
+export const metadata = { title: 'Staff sign in' };
 
 export default async function StaffLoginPage() {
   const user = await getCurrentUser();

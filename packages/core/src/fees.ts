@@ -19,3 +19,14 @@ export function feeStatus(paidUntil: string, today: string, graceDays: number) {
 /** Paying early keeps the days already paid for; paying late starts from today. */
 export const renewedUntil = (paidUntil: string, today: string, durationDays: number) =>
   addDays(paidUntil > today ? paidUntil : today, durationDays);
+
+/**
+ * Which automatic reminder a member has reached: 3 days before, on the day, then 3 and 7 days late.
+ * If the app was off on the exact day, the latest step is still found. Stops after two weeks.
+ */
+export function reminderStep(daysLeft: number): 'before' | 'due' | 'late3' | 'late7' | null {
+  if (daysLeft > 3 || daysLeft < -14) return null;
+  if (daysLeft > 0) return 'before';
+  if (daysLeft > -3) return 'due';
+  return daysLeft > -7 ? 'late3' : 'late7';
+}

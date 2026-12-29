@@ -340,7 +340,7 @@ export function StepFields({
               onChange={(v) => set('AI_COACH', v)}
             />
             <Checkbox
-              label="Send my plans, fee reminders and receipts on WhatsApp"
+              label="Send me fee reminders and gym news on WhatsApp"
               checked={answers.WHATSAPP_UTILITY}
               onChange={(v) => set('WHATSAPP_UTILITY', v)}
             />
@@ -351,7 +351,7 @@ export function StepFields({
             />
           </fieldset>
           <p className="text-sm text-muted-foreground">
-            FitCore gives general fitness guidance, not medical advice.
+            This app gives general fitness guidance, not medical advice.
           </p>
         </>
       )}

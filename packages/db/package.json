@@ -12,7 +12,8 @@
     "generate": "PRISMA_SCHEMA_ENGINE_BINARY=/usr/bin/true prisma generate",
     "migrate": "tsx scripts/migrate.ts dev",
     "deploy": "tsx scripts/migrate.ts deploy",
-    "seed": "tsx src/seed/index.ts"
+    "seed": "tsx src/seed/index.ts",
+    "library": "tsx src/seed/update-library.ts"
   },
   "dependencies": {
     "@fitcore/shared": "workspace:*",
