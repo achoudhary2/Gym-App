@@ -87,6 +87,13 @@ The Settings page has the gym name, plans and prices, trainers, your login, and 
 demo people. `pnpm db:seed` brings the demo people back, so do not run it after that. To update only the
 dishes and exercises, use `pnpm db:library`.
 
+## Pictures
+
+The pictures in [apps/web/images](apps/web/images) are 3D renders, not photos of a real gym. To use your
+own photos, replace a file and keep its name and shape. `hero-tall.webp` is also the background of the
+picture members share after a workout. [opengraph-image.jpg](apps/web/app/opengraph-image.jpg) is the
+preview people see when they get the site's link in a chat; it needs the site to be online.
+
 ## Seed data
 
 - Demo people are fictional and their phone numbers cannot be real.

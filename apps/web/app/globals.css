@@ -20,6 +20,7 @@
   --plate-yellow: oklch(0.84 0.17 88);
   --plate-green: oklch(0.55 0.13 155);
   --ink: oklch(0.2 0.012 220);
+  --stage: oklch(0.115 0.006 230); /* the black of the gym pictures, so their edges disappear */
 }
 
 @theme inline {
@@ -35,6 +36,7 @@
   --color-destructive: var(--destructive);
   --color-ring: var(--ring);
   --color-ink: var(--ink);
+  --color-stage: var(--stage);
   --color-plate-red: var(--plate-red);
   --color-plate-blue: var(--plate-blue);
   --color-plate-yellow: var(--plate-yellow);
@@ -80,11 +82,38 @@
     inset -3px 0 0 oklch(0 0 0 / 0.22);
 }
 
+/* One slow push towards the barbell when the page opens. */
+@keyframes push-in {
+  from {
+    scale: 1.06;
+  }
+}
+.hero-image {
+  animation: push-in 1800ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Pictures rise a little as they scroll into view, where the browser supports it. */
+@supports (animation-timeline: view()) {
+  @keyframes rise {
+    from {
+      translate: 0 3rem;
+      opacity: 0.35;
+    }
+  }
+  .reveal {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .plate {
+  .plate,
+  .hero-image,
+  .reveal {
     animation: none;
   }
 }

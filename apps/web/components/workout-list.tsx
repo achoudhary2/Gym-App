@@ -2,6 +2,7 @@
 
 import type { PlannedExercise } from '@fitcore/core';
 import { useSyncExternalStore } from 'react';
+import { ShareWorkout } from './share-workout';
 
 const EVENT = 'fitcore-workout';
 const subscribe = (notify: () => void) => {
@@ -17,9 +18,11 @@ const subscribe = (notify: () => void) => {
 export function WorkoutList({
   exercises,
   storageKey,
+  share,
 }: {
   exercises: PlannedExercise[];
   storageKey: string;
+  share: { gymName: string; focus: string };
 }) {
   const stored = useSyncExternalStore(
     subscribe,
@@ -43,6 +46,7 @@ export function WorkoutList({
           ? 'All done. Great work today!'
           : `${count} of ${exercises.length} exercises done`}
       </p>
+      {count === exercises.length && <ShareWorkout {...share} exercises={count} />}
       <ul className="mt-4 divide-y rounded-xl border bg-card">
         {exercises.map((e) => (
           <li key={e.name} className="flex gap-4 p-4">

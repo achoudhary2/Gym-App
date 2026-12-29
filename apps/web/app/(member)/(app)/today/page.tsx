@@ -50,7 +50,7 @@ export default async function TodayPage({ searchParams }: PageProps<'/today'>) {
         </section>
       )}
       {plan ? (
-        <Plan plan={plan} date={date} menu={menu} />
+        <Plan plan={plan} date={date} menu={menu} gymName={member.gym.name} />
       ) : (
         <section className="mt-8 max-w-xl rounded-xl border bg-card p-6">
           <h2 className="text-xl font-semibold">Your plan needs a quick check first</h2>
@@ -71,7 +71,17 @@ export default async function TodayPage({ searchParams }: PageProps<'/today'>) {
   );
 }
 
-function Plan({ plan, date, menu }: { plan: DayPlan; date: string; menu: number }) {
+function Plan({
+  plan,
+  date,
+  menu,
+  gymName,
+}: {
+  plan: DayPlan;
+  date: string;
+  menu: number;
+  gymName: string;
+}) {
   const { targets, workout, nextDay, menu: meals } = plan;
   const short = meals ? targets.proteinG - meals.total.proteinG : 0;
   return (
@@ -85,7 +95,11 @@ function Plan({ plan, date, menu }: { plan: DayPlan; date: string; menu: number 
             {workout ? workout.focus : 'Rest day'}
           </h2>
           {workout ? (
-            <WorkoutList exercises={workout.exercises} storageKey={`workout:${date}`} />
+            <WorkoutList
+              exercises={workout.exercises}
+              storageKey={`workout:${date}`}
+              share={{ gymName, focus: workout.focus }}
+            />
           ) : (
             <p className="mt-2 rounded-xl border bg-card p-4">
               No training today. A walk and good sleep help you recover.

@@ -37,6 +37,12 @@ test('a member uses the day plan, assistant and profile', async ({ page }) => {
   await expect(page.getByText(/^1 of \d+ exercises done$/)).toBeVisible();
   await page.reload();
   await expect(first).toBeChecked();
+  for (const box of await page.getByRole('checkbox').all()) await box.check();
+  const download = page.waitForEvent('download');
+  // The phone's own share sheet cannot open here, so check the saved picture instead.
+  await page.evaluate(() => Object.defineProperty(navigator, 'canShare', { value: undefined }));
+  await page.getByRole('button', { name: 'Share my workout' }).click();
+  expect((await download).suggestedFilename()).toBe('workout-done.jpg');
   const meals = page.getByRole('region', { name: "Today's meals" });
   const before = await meals.getByRole('listitem').allInnerTexts();
   await page.getByRole('link', { name: 'Show another menu' }).click();

@@ -1,13 +1,24 @@
 import { calculateTargets, planMeals, planWorkout } from '@fitcore/core';
 import { getPrisma } from '@fitcore/db';
+import Image from 'next/image';
 import Link from 'next/link';
-import { Barbell } from '@/components/barbell';
 import { MacroBar } from '@/components/macro-bar';
 import { MealList } from '@/components/meal-list';
 import { buttonVariants } from '@/components/ui/button';
 import { currentGym } from '@/lib/gym';
 import { rupees } from '@/lib/labels';
 import { loadLibrary } from '@/lib/member';
+import { cn } from '@/lib/utils';
+import heroTall from '@/images/hero-tall.webp';
+import hero from '@/images/hero.webp';
+import phone from '@/images/phone.webp';
+import thali from '@/images/thali.webp';
+import weights from '@/images/weights.webp';
+
+const joinButton = cn(
+  buttonVariants({ size: 'lg' }),
+  'bg-plate-yellow text-ink hover:bg-plate-yellow/90',
+);
 
 /** A made-up member, run through the real planner, so visitors see exactly what they would get. */
 const EXAMPLE = {
@@ -48,63 +59,90 @@ export default async function HomePage() {
 
   return (
     <>
-      <div className="bg-ink text-white">
-        <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
+      <div className="relative isolate flex min-h-[51rem] flex-col overflow-hidden bg-stage text-white sm:min-h-[min(52rem,92svh)]">
+        <Image
+          src={heroTall}
+          alt=""
+          fill
+          preload
+          placeholder="blur"
+          sizes="100vw"
+          className="hero-image -z-10 object-cover object-bottom sm:hidden"
+        />
+        <Image
+          src={hero}
+          alt=""
+          fill
+          preload
+          placeholder="blur"
+          sizes="100vw"
+          className="hero-image -z-10 hidden object-cover object-right-bottom sm:block xl:object-[70%_100%]"
+        />
+        <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5">
           <p className="display text-2xl">{gym.name}</p>
           <Link
             href="/login"
-            className="rounded-sm py-2 font-semibold underline-offset-4 hover:underline"
+            className="-mr-3 shrink-0 rounded-md bg-stage/85 px-3 py-2 font-semibold underline-offset-4 hover:underline"
           >
             Sign in
           </Link>
         </header>
-        <div className="mx-auto max-w-5xl px-5 pt-12 sm:pt-20">
-          <h1 className="display max-w-3xl text-5xl sm:text-7xl">
-            Know what to lift. Know what to eat.
+        <div className="mx-auto w-full max-w-6xl px-5 pt-6 sm:pt-[9svh]">
+          <h1 className="display text-[clamp(2.2rem,12.3vw,3rem)] sm:text-[clamp(3rem,5.4vw,4.9rem)]">
+            <span className="block">
+              <span className="block sm:inline">Know what</span> to lift.
+            </span>{' '}
+            <span className="block">
+              <span className="block sm:inline">Know what</span> to eat.
+            </span>
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-zinc-300">
-            Join the gym and get a workout and an Indian meal plan for every day, built around your
-            body, your goal and the food you like.
+          <p className="mt-5 max-w-sm text-lg text-zinc-200">
+            A workout and an Indian meal plan for every day, built around your body and your goal.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              href="/login"
-              className={buttonVariants({
-                size: 'lg',
-                className: 'bg-plate-yellow text-ink hover:bg-plate-yellow/90',
-              })}
-            >
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link href="/login" className={joinButton}>
               Join the gym
             </Link>
             <a
               href="#plans"
-              className={buttonVariants({
-                size: 'lg',
-                variant: 'outline',
-                className: 'border-zinc-500 bg-transparent hover:bg-white/10',
-              })}
+              className={cn(
+                buttonVariants({ size: 'lg', variant: 'outline' }),
+                'border-zinc-400 bg-stage hover:bg-zinc-800',
+              )}
             >
               See prices
             </a>
           </div>
         </div>
-        <div className="mt-10 pb-12 pl-[8vw] sm:mt-14 sm:pb-16">
-          <Barbell
-            className="h-48 sm:h-72"
-            plates={[
-              { color: 'red', width: 11 },
-              { color: 'red', width: 11 },
-              { color: 'blue', width: 9 },
-              { color: 'yellow', width: 7 },
-              { color: 'green', width: 5 },
-            ]}
-          />
-        </div>
       </div>
 
       <main>
-        <section aria-labelledby="example" className="mx-auto max-w-5xl px-5 py-16 sm:py-24">
-          <h2 id="example" className="display text-3xl sm:text-5xl">
+        <section aria-labelledby="app" className="bg-stage text-white">
+          <div className="mx-auto grid max-w-6xl items-center gap-x-14 gap-y-8 px-5 py-16 sm:py-24 lg:grid-cols-[1.1fr_1fr]">
+            <Image
+              src={phone}
+              alt="The app on a phone, showing a calorie target, protein, carbs, fat and a workout"
+              placeholder="blur"
+              sizes="(min-width: 1024px) 36rem, 100vw"
+              className="reveal rounded-2xl"
+            />
+            <div>
+              <h2 id="app" className="display text-4xl sm:text-5xl">
+                Open the app. Your day is ready.
+              </h2>
+              <p className="mt-5 max-w-md text-lg text-zinc-300">
+                Answer a few questions once. After that you see what to train, how much to eat and
+                how to do each exercise, every morning.
+              </p>
+              <p className="mt-4 max-w-md text-lg text-zinc-300">
+                Not sure about a dish or an exercise? Ask the assistant.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="example" className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
+          <h2 id="example" className="display text-4xl sm:text-5xl">
             One day with us
           </h2>
           <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
@@ -114,10 +152,38 @@ export default async function HomePage() {
           <div className="mt-8">
             <MacroBar targets={targets} />
           </div>
-          <div className="mt-8 grid gap-8 lg:grid-cols-2">
-            {workout && (
+          <div className="mt-14 grid items-center gap-x-14 gap-y-8 lg:grid-cols-2">
+            <Image
+              src={thali}
+              alt="A steel thali with rotis, rice, dal, palak paneer, curd and cucumber"
+              placeholder="blur"
+              sizes="(min-width: 1024px) 34rem, 100vw"
+              className="reveal rounded-2xl"
+            />
+            <div>
+              <h3 className="display text-3xl">Ghar ka khana, counted for you</h3>
+              <p className="mt-3 mb-6 max-w-md text-lg text-muted-foreground">
+                {dishes.length} Indian dishes, with calories worked out from the Indian Food
+                Composition Tables. Veg, egg, non-veg, vegan or Jain.
+              </p>
+              {menu && <MealList menu={menu} />}
+            </div>
+          </div>
+          {workout && (
+            <div className="mt-16 grid items-center gap-x-14 gap-y-8 lg:grid-cols-2">
+              <Image
+                src={weights}
+                alt="Red, blue, yellow and green kettlebells with dumbbells on a gym floor"
+                placeholder="blur"
+                sizes="(min-width: 1024px) 34rem, 100vw"
+                className="reveal rounded-2xl lg:order-last"
+              />
               <div>
-                <h3 className="mb-3 text-xl font-semibold">Workout: {workout.focus}</h3>
+                <h3 className="display text-3xl">A workout you can actually follow</h3>
+                <p className="mt-3 mb-6 max-w-md text-lg text-muted-foreground">
+                  Sets, reps and simple steps for every exercise. It fits your level and leaves out
+                  moves that could hurt an injury.
+                </p>
                 <ul className="divide-y rounded-xl border bg-card">
                   {workout.exercises.map((e) => (
                     <li key={e.name} className="flex justify-between gap-4 p-4">
@@ -129,22 +195,12 @@ export default async function HomePage() {
                   ))}
                 </ul>
               </div>
-            )}
-            {menu && (
-              <div>
-                <h3 className="mb-3 text-xl font-semibold">Meals</h3>
-                <MealList menu={menu} />
-              </div>
-            )}
-          </div>
-          <p className="mt-10 max-w-2xl text-lg">
-            Not sure about a dish or an exercise? Ask the assistant in the app. It knows your plan
-            and answers in seconds.
-          </p>
+            </div>
+          )}
         </section>
 
         <section id="plans" aria-labelledby="plans-title" className="border-y bg-card">
-          <div className="mx-auto max-w-5xl px-5 py-16 sm:py-24">
+          <div className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
             <h2 id="plans-title" className="display text-3xl sm:text-5xl">
               Membership
             </h2>
@@ -178,7 +234,7 @@ export default async function HomePage() {
         </section>
 
         {trainers.length > 0 && (
-          <section aria-labelledby="trainers" className="mx-auto max-w-5xl px-5 py-16 sm:py-24">
+          <section aria-labelledby="trainers" className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
             <h2 id="trainers" className="display text-3xl sm:text-5xl">
               Trainers
             </h2>
@@ -195,19 +251,20 @@ export default async function HomePage() {
         )}
       </main>
 
-      <footer className="bg-ink text-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-6 px-5 py-12">
-          <p className="display text-3xl">Ready to start?</p>
-          <Link
-            href="/login"
-            className={buttonVariants({
-              size: 'lg',
-              className: 'bg-plate-yellow text-ink hover:bg-plate-yellow/90',
-            })}
-          >
+      <footer className="relative isolate overflow-hidden bg-stage text-white">
+        <Image
+          src={hero}
+          alt=""
+          fill
+          sizes="100vw"
+          className="-z-10 object-cover object-[60%_85%] opacity-35"
+        />
+        <div className="mx-auto max-w-6xl px-5 py-20 sm:py-28">
+          <p className="display max-w-2xl text-5xl sm:text-6xl">Your first day can be today.</p>
+          <Link href="/login" className={cn(joinButton, 'mt-8')}>
             Join the gym
           </Link>
-          <p className="w-full text-sm text-zinc-300">
+          <p className="mt-16 text-sm text-zinc-300">
             {gym.name} gives general fitness guidance, not medical advice.{' '}
             <Link href="/staff-login" className="underline">
               Staff sign in

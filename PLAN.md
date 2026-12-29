@@ -13,7 +13,7 @@ until the owner asks for it. The app runs on this computer only: do not deploy, 
 | Part | State |
 |---|---|
 | Foundation, sign-in and onboarding (phases 0 and 1) | Built; WhatsApp and SMS codes not tested with real accounts |
-| Home page, member day plan and profile | Built |
+| Home page with gym pictures, member day plan and profile, picture to share after a workout | Built |
 | AI assistant | Built; gives sample replies until `DEEPSEEK_API_KEY` is set, not tested with the real service |
 | Owner page: members, fee status, UPI request, mark as paid | Built |
 | Owner announcements and automatic fee reminders on WhatsApp | Built; sends by one tap until a WhatsApp Business account is connected, not tested with a real account |
@@ -39,6 +39,8 @@ Decisions made while building:
 - WhatsApp messages wait in `OutboundMessage` and a timer in the web app sends them, so the worker and Redis are not needed.
 - A message with an unknown result is marked failed and never retried, so nobody gets it twice.
 - Roles are read from the database on every request, so disabling someone takes effect at once.
+- The gym pictures in `apps/web/images` are 3D renders made for this project, not photos of the gym.
+- The workout picture shows no weight, calories or name, because members post it in public.
 - Members under 18 need a guardian's name, phone and consent (`GUARDIAN` consent type). Minimum age is 13.
 
 ## How to use this plan
