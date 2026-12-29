@@ -1,2 +1,5 @@
-// DeepSeek client, prompts, tools and cost logging. Built in Phase 4.
-export {};
+export * from './coach';
+export * from './context';
+export * from './safety';
+export * from './sample';
+export * from './match';

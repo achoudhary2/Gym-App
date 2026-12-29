@@ -1,6 +1,6 @@
 # Project rules
 
-- Read PLAN.md before any work. Build only the current phase.
+- Read PLAN.md before any work. Its Status section sets the current scope; build only that.
 - TypeScript strict mode everywhere. No `any` unless commented why.
 - Calorie, macro and BMI numbers come from the deterministic engine in packages/core, never from the LLM.
 - Every LLM call goes through packages/ai (one client, logging, retries, cost tracking).

@@ -209,6 +209,7 @@ model Gym {
   graceDays        Int      @default(7)
   autoApprovePlans Boolean  @default(false)
   equipment        String[]
+  upiId            String? // fees are paid straight to this ID, outside the app
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 

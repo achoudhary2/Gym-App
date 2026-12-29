@@ -4,27 +4,27 @@ import { Button } from './ui/button';
 
 export function AppShell({
   area,
-  name,
+  nav,
   children,
 }: {
-  area: string;
-  name: string;
+  area?: string;
+  nav?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <>
-      <header className="border-b">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-6 py-3">
-          <p className="min-w-0 truncate">
-            <span className="font-semibold">FitCore {area}</span>
-            <span className="text-muted-foreground"> · {name}</span>
+    <div className={nav ? 'pb-24 sm:pb-0' : undefined}>
+      <header className="border-b bg-card">
+        <div className="mx-auto flex max-w-5xl items-center gap-6 px-5 py-3">
+          <p className="display text-xl">
+            FitCore{area && <span className="font-normal text-muted-foreground"> {area}</span>}
           </p>
-          <form action={signOutAction}>
+          {nav}
+          <form action={signOutAction} className="ml-auto">
             <Button variant="outline">Sign out</Button>
           </form>
         </div>
       </header>
       {children}
-    </>
+    </div>
   );
 }

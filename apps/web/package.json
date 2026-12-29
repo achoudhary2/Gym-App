@@ -11,26 +11,31 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fitcore/ai": "workspace:*",
+    "@fitcore/core": "workspace:*",
     "@fitcore/db": "workspace:*",
+    "@fitcore/messaging": "workspace:*",
     "@fitcore/shared": "workspace:*",
+    "@fontsource-variable/archivo": "6.0.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "lucide-react": "1.96.0",
     "next": "16.5.3",
+    "next-auth": "5.0.0-beta.32",
+    "qrcode": "1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tailwind-merge": "3.7.3",
-    "@fitcore/messaging": "workspace:*",
-    "next-auth": "5.0.0-beta.32",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "typescript": "6.0.3",
-    "vitest": "5.1.2",
-    "@types/node": "22.20.8",
     "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "22.20.8",
+    "@types/qrcode": "1.5.6",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "tailwindcss": "4.3.5"
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
   }
 }

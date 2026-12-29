@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, localDate, toDbDate } from './dates';
+import { addDays, localDate, toDbDate, weekdayOf } from './dates';
 
 describe('localDate', () => {
   it('uses the Indian calendar day, not the UTC one', () => {
@@ -25,4 +25,9 @@ describe('toDbDate', () => {
     expect(() => toDbDate('2026-02-30')).toThrow(RangeError);
     expect(() => toDbDate('tomorrow')).toThrow(RangeError);
   });
+});
+
+it('names the weekday of a date', () => {
+  expect(weekdayOf('2026-12-29')).toBe('TUE');
+  expect(weekdayOf('2027-01-03')).toBe('SUN');
 });

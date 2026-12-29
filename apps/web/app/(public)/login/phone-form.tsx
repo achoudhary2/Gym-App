@@ -11,7 +11,13 @@ export function PhoneForm() {
   const [changing, setChanging] = useState(false);
 
   if (sent.phone && !changing) {
-    return <CodeForm phone={sent.phone} onChangeNumber={() => setChanging(true)} />;
+    return (
+      <CodeForm
+        phone={sent.phone}
+        devCode={sent.devCode}
+        onChangeNumber={() => setChanging(true)}
+      />
+    );
   }
   return (
     <form
@@ -22,7 +28,7 @@ export function PhoneForm() {
       className="flex flex-col gap-6"
     >
       <div>
-        <h1 className="text-3xl font-semibold tracking-tight">Sign in or join</h1>
+        <h1 className="display text-4xl">Sign in or join</h1>
         <p className="mt-2 text-muted-foreground">
           We&apos;ll send a 6-digit code to your phone. New members start here too.
         </p>
@@ -45,14 +51,30 @@ export function PhoneForm() {
   );
 }
 
-function CodeForm({ phone, onChangeNumber }: { phone: string; onChangeNumber: () => void }) {
+function CodeForm({
+  phone,
+  devCode,
+  onChangeNumber,
+}: {
+  phone: string;
+  devCode?: string;
+  onChangeNumber: () => void;
+}) {
   const [state, check, checking] = useActionState<FormState, FormData>(checkCode, {});
   return (
     <form action={check} className="flex flex-col gap-6">
       <div>
-        <h1 className="text-3xl font-semibold tracking-tight">Enter your code</h1>
-        <p className="mt-2 text-muted-foreground">Sent to {phone}. It works for 5 minutes.</p>
+        <h1 className="display text-4xl">Enter your code</h1>
+        <p className="mt-2 text-muted-foreground">
+          {devCode ? 'For' : 'Sent to'} {phone}. It works for 5 minutes.
+        </p>
       </div>
+      {devCode && (
+        <p className="rounded-md bg-plate-yellow px-4 py-3 text-ink">
+          Test mode, nothing was sent. Your code is{' '}
+          <strong className="text-lg tabular-nums">{devCode}</strong>
+        </p>
+      )}
       <input type="hidden" name="phone" value={phone} />
       <Field
         id="code"

@@ -5,14 +5,24 @@ const m = vi.hoisted(() => ({
   requireRole: vi.fn(),
   saveOnboarding: vi.fn(),
   signIn: vi.fn(),
+  showsCodeOnScreen: vi.fn(),
+  recordPayment: vi.fn(),
+  saveSection: vi.fn(),
 }));
 vi.mock('@fitcore/db', () => ({ getPrisma: () => ({}) }));
-vi.mock('@fitcore/messaging', () => ({ createOtpSender: () => ({}) }));
+vi.mock('@fitcore/messaging', () => ({
+  createOtpSender: () => ({ send: vi.fn() }),
+  showsCodeOnScreen: m.showsCodeOnScreen,
+  UPI_ID: /@/,
+}));
 vi.mock('next-auth', () => ({
   AuthError: class extends Error {
     type = 'CredentialsSignin';
   },
 }));
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
+vi.mock('@/lib/fees', () => ({ recordPayment: m.recordPayment }));
+vi.mock('@/lib/save-section', () => ({ saveSection: m.saveSection }));
 vi.mock('next/navigation', () => ({
   redirect: (to: string) => {
     throw new Error(`redirect:${to}`);
@@ -28,7 +38,14 @@ vi.mock('@/lib/require-role', () => ({
 
 import { AuthError } from 'next-auth';
 import { AccessError } from '@/lib/require-role';
-import { checkCode, completeOnboarding, sendCode, staffSignIn } from './actions';
+import {
+  checkCode,
+  completeOnboarding,
+  markPaid,
+  sendCode,
+  staffSignIn,
+  updateSection,
+} from './actions';
 
 const form = (values: Record<string, string>) => {
   const f = new FormData();
@@ -67,4 +84,31 @@ it('saves nothing without the right role or with bad answers', async () => {
   m.requireRole.mockResolvedValueOnce({ id: 'u', gymId: 'g' });
   expect((await completeOnboarding({ basics: {} })).error).toMatch(/missing/);
   expect(m.saveOnboarding).not.toHaveBeenCalled();
+});
+
+it('returns the code only in local development', async () => {
+  m.requestOtp.mockImplementation(async (_db, sender, phone) => {
+    await sender.send(phone, '123456');
+    return 'sent';
+  });
+  m.showsCodeOnScreen.mockReturnValueOnce(true).mockReturnValueOnce(false);
+  expect((await sendCode({}, form({ phone: '9876543210' }))).devCode).toBe('123456');
+  expect((await sendCode({}, form({ phone: '9876543210' }))).devCode).toBeUndefined();
+});
+
+it('checks section names and answers before saving a profile change', async () => {
+  m.requireRole.mockResolvedValue({ id: 'u', gymId: 'g' });
+  expect((await updateSection('toString', {})).error).toBeTruthy();
+  expect((await updateSection('body', { heightCm: 20, weightKg: 70 })).error).toBeTruthy();
+  expect(m.saveSection).not.toHaveBeenCalled();
+  expect(await updateSection('body', { heightCm: 170, weightKg: 70 })).toEqual({});
+  expect(m.saveSection).toHaveBeenCalledOnce();
+});
+
+it('lets only the owner mark a fee as paid', async () => {
+  m.requireRole.mockRejectedValueOnce(new AccessError(403));
+  const fee = form({ subscriptionId: 's', paidUntil: '2026-12-28' });
+  expect(await markPaid({}, fee)).toHaveProperty('error');
+  expect(m.requireRole).toHaveBeenCalledWith('OWNER');
+  expect(m.recordPayment).not.toHaveBeenCalled();
 });

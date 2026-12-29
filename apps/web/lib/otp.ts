@@ -31,6 +31,7 @@ export async function requestOtp(
   prisma: PrismaClient,
   sender: OtpSender,
   phone: string,
+  maxPerHour = OTP_MAX_PER_HOUR,
 ): Promise<OtpRequestResult> {
   const gymId = await currentGymId(prisma);
   const code = randomInt(0, 1_000_000).toString().padStart(6, '0');
@@ -41,7 +42,7 @@ export async function requestOtp(
     const recent = await tx.otpChallenge.count({
       where: { phone, createdAt: { gt: new Date(Date.now() - HOUR_MS) } },
     });
-    if (recent >= OTP_MAX_PER_HOUR) return null;
+    if (recent >= maxPerHour) return null;
     return tx.otpChallenge.create({
       data: {
         gymId,

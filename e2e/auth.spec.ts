@@ -6,6 +6,8 @@ test('signed-out visitors cannot open any area', async ({ page }) => {
   for (const [path, login] of [
     ['/today', '/login'],
     ['/onboarding', '/login'],
+    ['/assistant', '/login'],
+    ['/profile', '/login'],
     ['/trainer', '/staff-login'],
     ['/admin', '/staff-login'],
   ] as const) {
@@ -48,4 +50,8 @@ test('a member cannot open staff areas', async ({ page }) => {
   await expect(page).toHaveURL('/onboarding');
   await page.goto('/admin');
   await expect(page).toHaveURL('/onboarding');
+});
+
+test('the chat API refuses signed-out callers', async ({ request }) => {
+  expect((await request.post('/api/chat', { data: { message: 'hi' } })).status()).toBe(401);
 });

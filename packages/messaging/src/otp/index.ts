@@ -112,6 +112,10 @@ export function withFallback(first: OtpSender, second: OtpSender): OtpSender {
 
 const isLocal = (url = '') => /^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(url);
 
+/** True only while developing on this machine: codes may then be shown on the sign-in page. */
+export const showsCodeOnScreen = (env: Env = process.env) =>
+  env.OTP_PROVIDER === 'console' && env.NODE_ENV === 'development' && isLocal(env.APP_BASE_URL);
+
 export function createOtpSender(env: Env = process.env, request: Fetch = fetch): OtpSender {
   switch (env.OTP_PROVIDER) {
     case 'console':

@@ -67,8 +67,9 @@ test('a new member signs up by phone and completes the profile', async ({ page }
   await page.getByRole('button', { name: 'Finish' }).click();
 
   await expect(page).toHaveURL('/today');
-  await expect(page.getByRole('heading', { name: 'Welcome, Test Member' })).toBeVisible();
-  await expect(page.getByText('check with your doctor')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hi Test' })).toBeVisible();
+  await expect(page.getByText('Your plan needs a quick check first')).toBeVisible();
+  await expect(page.getByText('Your target for the day')).toBeHidden();
   await page.goto('/onboarding');
   await expect(page).toHaveURL('/today');
 

@@ -26,3 +26,8 @@ export function toDbDate(date: string): Date {
 export function addDays(date: string, days: number): string {
   return new Date(toDbDate(date).getTime() + days * DAY_MS).toISOString().slice(0, 10);
 }
+
+const WEEKDAY_ORDER = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'] as const;
+
+export const weekdayOf = (date: string) =>
+  WEEKDAY_ORDER[toDbDate(date).getUTCDay()] as (typeof WEEKDAY_ORDER)[number];

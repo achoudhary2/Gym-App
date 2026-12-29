@@ -14,4 +14,5 @@ export const testEnv = {
   APP_BASE_URL: BASE_URL,
   OTP_PROVIDER: 'console',
   SEED_STAFF_PASSWORD: STAFF_PASSWORD,
+  DEEPSEEK_API_KEY: '', // tests never call the real AI service
 };

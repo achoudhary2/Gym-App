@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { createOtpSender } from '.';
+import { createOtpSender, showsCodeOnScreen } from '.';
 
 const wa = {
   WHATSAPP_PHONE_NUMBER_ID: '123',
@@ -58,4 +58,16 @@ it('refuses the console sender on a real server', () => {
 it('names missing settings', () => {
   expect(() => createOtpSender({})).toThrow(/OTP_PROVIDER/);
   expect(() => createOtpSender({ OTP_PROVIDER: 'msg91' })).toThrow(/MSG91_AUTH_KEY/);
+});
+
+it('shows codes on screen only in local development', () => {
+  const env = {
+    OTP_PROVIDER: 'console',
+    NODE_ENV: 'development',
+    APP_BASE_URL: 'http://localhost:3000',
+  };
+  expect(showsCodeOnScreen(env)).toBe(true);
+  expect(showsCodeOnScreen({ ...env, NODE_ENV: 'production' })).toBe(false);
+  expect(showsCodeOnScreen({ ...env, OTP_PROVIDER: 'whatsapp' })).toBe(false);
+  expect(showsCodeOnScreen({ ...env, APP_BASE_URL: 'https://gym.example' })).toBe(false);
 });

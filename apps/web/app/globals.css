@@ -1,20 +1,31 @@
+@import '@fontsource-variable/archivo/wdth.css';
 @import 'tailwindcss';
 
 :root {
   color-scheme: light dark;
-  --background: light-dark(oklch(1 0 0), oklch(0.17 0.01 160));
-  --foreground: light-dark(oklch(0.2 0.02 160), oklch(0.96 0.01 160));
-  --primary: light-dark(oklch(0.48 0.12 158), oklch(0.78 0.15 158));
+  --background: light-dark(oklch(0.965 0.003 200), oklch(0.18 0.008 220));
+  --card: light-dark(oklch(1 0 0), oklch(0.225 0.009 220));
+  --foreground: light-dark(oklch(0.2 0.012 220), oklch(0.96 0.004 200));
+  --primary: light-dark(oklch(0.45 0.11 158), oklch(0.78 0.15 158));
   --primary-foreground: light-dark(oklch(0.99 0 0), oklch(0.18 0.03 158));
-  --muted: light-dark(oklch(0.96 0.01 160), oklch(0.25 0.01 160));
-  --muted-foreground: light-dark(oklch(0.48 0.02 160), oklch(0.72 0.02 160));
-  --border: light-dark(oklch(0.9 0.01 160), oklch(0.32 0.01 160));
+  --muted: light-dark(oklch(0.93 0.005 200), oklch(0.28 0.01 220));
+  --muted-foreground: light-dark(oklch(0.46 0.012 220), oklch(0.74 0.01 210));
+  --border: light-dark(oklch(0.87 0.006 210), oklch(0.34 0.01 220));
   --destructive: light-dark(oklch(0.52 0.19 27), oklch(0.75 0.15 25));
   --ring: var(--primary);
+
+  /* Competition plate colours: 25 kg red, 20 kg blue, 15 kg yellow, 10 kg green. */
+  --plate-red: oklch(0.55 0.21 27);
+  --plate-blue: oklch(0.5 0.16 258);
+  --plate-yellow: oklch(0.84 0.17 88);
+  --plate-green: oklch(0.55 0.13 155);
+  --ink: oklch(0.2 0.012 220);
 }
 
 @theme inline {
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
+  --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
@@ -23,14 +34,57 @@
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-ring: var(--ring);
+  --color-ink: var(--ink);
+  --color-plate-red: var(--plate-red);
+  --color-plate-blue: var(--plate-blue);
+  --color-plate-yellow: var(--plate-yellow);
+  --color-plate-green: var(--plate-green);
 }
 
 @layer base {
   * {
     border-color: var(--border);
   }
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     background: var(--background);
     color: var(--foreground);
+  }
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+}
+
+/* Wide, heavy lettering, like the numbers cast into a plate. */
+@utility display {
+  font-stretch: 118%;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+}
+
+@keyframes load-plate {
+  from {
+    transform: translateX(var(--from, 14rem));
+    opacity: 0;
+  }
+}
+.plate {
+  animation: load-plate 600ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  animation-delay: calc(var(--i) * 110ms);
+  box-shadow:
+    inset 3px 0 0 oklch(1 0 0 / 0.22),
+    inset -3px 0 0 oklch(0 0 0 / 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .plate {
+    animation: none;
   }
 }

@@ -6,16 +6,18 @@ Markdown copy of "Gym app build plan for Claude Code.pdf". This file is the sing
 
 ## Status
 
-| Phase | State |
+**Scope changed by the owner on 29 Dec 2026. This section overrides the phases below.**
+Build a strong frontend, a small backend for member details, and an AI assistant. Everything else waits
+until the owner asks for it. The app runs on this computer only: do not deploy, host or push it.
+
+| Part | State |
 |---|---|
-| 0 - Foundation | Built; worker not yet tested against a live Redis |
-| 1 - Auth, roles and onboarding | Built; WhatsApp and SMS codes not yet tested with real accounts |
-| 2 - Admin, memberships and fees | Not started |
-| 3 - Plan engine | Not started |
-| 4 - Trackers and AI coach chat | Not started |
-| 5 - WhatsApp and agents | Not started |
-| 6 - Dashboards and polish | Not started |
-| 7 - Hardening and launch | Not started |
+| Foundation, sign-in and onboarding (phases 0 and 1) | Built; WhatsApp and SMS codes not tested with real accounts |
+| Home page, member day plan and profile | Built |
+| AI assistant | Built; gives sample replies until `DEEPSEEK_API_KEY` is set, not tested with the real service |
+| Owner page: members, fee status, UPI request, mark as paid | Built |
+| Trainer page: own members, release plans on hold | Built |
+| Rest of phases 2 to 7 | On hold |
 
 Decisions made while building:
 
@@ -26,6 +28,13 @@ Decisions made while building:
 - Stored webhook events are added in Phase 2.
 - Login codes are stored as keyed hashes in `OtpChallenge`; limits (5 codes an hour, 5 guesses a code) live in Postgres.
 - Login codes skip the consent and quiet-hours checks, because the person has just asked for one.
+- No payment gateway. The owner saves the gym's UPI ID, sends it with one tap through a `wa.me` link, and marks fees as paid by hand.
+- No UPI ID is seeded, because an invented one could belong to a real person.
+- Day plans are calculated from the profile when the page opens; they are not stored.
+- Members who report a health condition, and members under 18, get no plan until staff release it.
+- The assistant answers emergencies from fixed text in code, before any AI call.
+- With `OTP_PROVIDER=console` on localhost in development, the login code is shown on the sign-in page.
+- The worker and Redis are not needed for the current scope.
 - Roles are read from the database on every request, so disabling someone takes effect at once.
 - Members under 18 need a guardian's name, phone and consent (`GUARDIAN` consent type). Minimum age is 13.
 

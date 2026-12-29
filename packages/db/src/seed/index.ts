@@ -77,6 +77,19 @@ async function seed() {
     skipDuplicates: true,
   });
 
+  await prisma.consent.createMany({
+    data: members.map((_, i) => ({
+      id: `seed-consent-${i + 1}`,
+      gymId,
+      userId: `seed-user-${i + 1}`,
+      type: 'WHATSAPP_UTILITY' as const,
+      granted: i !== 9, // one refusal, to show that reminders are blocked
+      grantedAt: i !== 9 ? new Date() : null,
+      source: 'seed',
+    })),
+    skipDuplicates: true,
+  });
+
   await prisma.membershipPlan.createMany({
     data: membershipPlans.map(({ key, ...plan }, sortOrder) => ({
       ...plan,
